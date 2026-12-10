@@ -6,7 +6,6 @@ Usa cache de Streamlit para evitar re-ejecutar queries pesadas
 en cada interaccion del usuario.
 """
 
-import os
 import pandas as pd
 import streamlit as st
 from pyathena import connect
@@ -14,8 +13,8 @@ from pyathena import connect
 # =============================================================================
 # Configuracion de conexion a Athena
 # =============================================================================
-# Los valores vienen de las credenciales de AWS CLI (~/.aws/credentials)
-# o de variables de entorno si se corre en cloud.
+# En Streamlit Cloud las credenciales vienen de st.secrets.
+# Local: toma las credenciales de ~/.aws/credentials (AWS CLI).
 # =============================================================================
 
 AWS_REGION = "us-east-2"
@@ -29,7 +28,22 @@ def get_athena_connection():
     Crea la conexion a Athena. Cacheada como resource singleton para
     reutilizarla entre queries y evitar establecer sesiones nuevas
     innecesariamente.
+
+    Detecta automaticamente el entorno:
+    - En Streamlit Cloud: usa credenciales de st.secrets.
+    - Local: usa ~/.aws/credentials (AWS CLI).
     """
+    # Streamlit Cloud: credenciales desde secrets.toml
+    if "aws" in st.secrets:
+        return connect(
+            s3_staging_dir=ATHENA_STAGING_DIR,
+            region_name=AWS_REGION,
+            schema_name=ATHENA_SCHEMA,
+            aws_access_key_id=st.secrets["aws"]["access_key_id"],
+            aws_secret_access_key=st.secrets["aws"]["secret_access_key"],
+        )
+
+    # Local: usa AWS CLI (~/.aws/credentials)
     return connect(
         s3_staging_dir=ATHENA_STAGING_DIR,
         region_name=AWS_REGION,
