@@ -1,0 +1,44 @@
+name: dbt CI
+
+# Se dispara en cada PR a main que toca el proyecto dbt.
+# Valida que el proyecto compile sin errores de sintaxis,
+# referencias rotas, o Jinja inválido.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'lendflow_dbt/**'
+      - '.github/workflows/dbt-ci.yml'
+
+jobs:
+  dbt-compile:
+    name: Validate dbt project
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dbt-athena
+        run: |
+          python -m pip install --upgrade pip
+          pip install dbt-athena-community==1.8.4
+
+      - name: Install dbt packages
+        working-directory: lendflow_dbt
+        run: dbt deps
+
+      - name: Parse dbt project
+        working-directory: lendflow_dbt
+        env:
+          # Credenciales dummy para que dbt no falle al cargar el profile.
+          # No hace queries reales a Athena, solo parsea.
+          AWS_ACCESS_KEY_ID: dummy
+          AWS_SECRET_ACCESS_KEY: dummy
+          AWS_REGION: us-east-2
+        run: dbt parse --profiles-dir .
