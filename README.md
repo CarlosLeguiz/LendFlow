@@ -300,11 +300,8 @@ docker compose up -d
 - [x] 5 queries de analisis en `analyses/`
 - [x] Dashboard Streamlit
 - [x] Orquestacion con Airflow (DAG con task groups)
-- [ ] Cosmos para descomposicion de dbt tasks
 - [x] Deploy del dashboard a Streamlit Cloud
-- [ ] CI/CD con tests dbt en cada PR
-- [ ] Migrar silver a MERGE (upsert) en vez de overwrite
-- [ ] `fct_loan_snapshot_monthly` con logica realista de transicion
+- [x] CI/CD con tests dbt en cada PR
 
 ---
 
