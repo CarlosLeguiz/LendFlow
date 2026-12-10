@@ -80,6 +80,7 @@ Orquestacion end-to-end con Airflow (task groups por layer).
 
 ## Documentacion online
 
+- **Dashboard en vivo:** https://lendflow-carlos.streamlit.app/
 - **dbt docs (lineage visual):** https://carlosleguiz.github.io/LendFlow/
 
 ---
@@ -300,7 +301,7 @@ docker compose up -d
 - [x] Dashboard Streamlit
 - [x] Orquestacion con Airflow (DAG con task groups)
 - [ ] Cosmos para descomposicion de dbt tasks
-- [ ] Deploy del dashboard a Streamlit Cloud
+- [x] Deploy del dashboard a Streamlit Cloud
 - [ ] CI/CD con tests dbt en cada PR
 - [ ] Migrar silver a MERGE (upsert) en vez de overwrite
 - [ ] `fct_loan_snapshot_monthly` con logica realista de transicion
