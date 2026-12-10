@@ -25,30 +25,23 @@ ATHENA_SCHEMA = "lendflow_dev"
 @st.cache_resource
 def get_athena_connection():
     """
-    Crea la conexion a Athena. Cacheada como resource singleton para
-    reutilizarla entre queries y evitar establecer sesiones nuevas
-    innecesariamente.
-
-    Detecta automaticamente el entorno:
-    - En Streamlit Cloud: usa credenciales de st.secrets.
-    - Local: usa ~/.aws/credentials (AWS CLI).
+    Crea la conexion a Athena. Cacheada como resource singleton.
     """
-    # Streamlit Cloud: credenciales desde secrets.toml
-    if "aws" in st.secrets:
+    try:
+        aws_creds = st.secrets["aws"]
         return connect(
             s3_staging_dir=ATHENA_STAGING_DIR,
             region_name=AWS_REGION,
             schema_name=ATHENA_SCHEMA,
-            aws_access_key_id=st.secrets["aws"]["access_key_id"],
-            aws_secret_access_key=st.secrets["aws"]["secret_access_key"],
+            aws_access_key_id=aws_creds["access_key_id"],
+            aws_secret_access_key=aws_creds["secret_access_key"],
         )
-
-    # Local: usa AWS CLI (~/.aws/credentials)
-    return connect(
-        s3_staging_dir=ATHENA_STAGING_DIR,
-        region_name=AWS_REGION,
-        schema_name=ATHENA_SCHEMA,
-    )
+    except (KeyError, FileNotFoundError):
+        return connect(
+            s3_staging_dir=ATHENA_STAGING_DIR,
+            region_name=AWS_REGION,
+            schema_name=ATHENA_SCHEMA,
+        )
 
 
 @st.cache_data(ttl=3600)
